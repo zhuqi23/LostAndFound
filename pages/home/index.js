@@ -57,12 +57,49 @@ Page({
           'https://tdesign.gtimg.com/mobile/demos/swiper2.png',
         ];
 
+        // 处理数据中的标签和时间
+        const processData = (list) => {
+            if (!list || !Array.isArray(list)) return [];
+            return list.map(item => {
+                const newItem = { ...item };
+                
+                // 处理标签
+                if (newItem.tags && newItem.tags.length > 0) {
+                    newItem.tags = newItem.tags.map(tag => {
+                        if (tag.text && tag.text.indexOf('|') !== -1) {
+                            return { ...tag, text: tag.text.split('|')[0] };
+                        }
+                        return tag;
+                    });
+                }
+                
+                // 处理时间
+                if (newItem.createTime) {
+                   // 如果是数组 [2025, 12, 20, 2, 11, 20]
+                   if (Array.isArray(newItem.createTime)) {
+                       const [year, month, day, hour, minute] = newItem.createTime;
+                       newItem.createTime = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')} ${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+                   } else if (typeof newItem.createTime === 'string') {
+                        // 如果是字符串但看起来像数组 "2025,12,20..."
+                        if (newItem.createTime.indexOf(',') !== -1) {
+                            const parts = newItem.createTime.split(',');
+                            if (parts.length >= 5) {
+                                newItem.createTime = `${parts[0]}-${parts[1].padStart(2, '0')}-${parts[2].padStart(2, '0')} ${parts[3].padStart(2, '0')}:${parts[4].padStart(2, '0')}`;
+                            }
+                        }
+                   }
+                }
+                
+                return newItem;
+            });
+        };
+
         setTimeout(() => {
           this.setData({
               enable: false,
               swiperList: swiperList,
-              cardInfo: res.code === 200 ? res.data : [],
-              focusCardInfo: myRes.code === 200 ? myRes.data : [], // 更新为真实数据
+              cardInfo: res.code === 200 ? processData(res.data) : [],
+              focusCardInfo: myRes.code === 200 ? processData(myRes.data) : [],
           });
         }, 500);
     } catch(e) {

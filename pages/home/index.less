@@ -4,21 +4,43 @@
 
 .home-container {
   height: calc(100vh - @tab-bar-height);
+  background-color: #f6f6f6;
 
   .home-content {
     height: calc(100% - @nav-bar-height);
   }
 
+  /* 自定义 Tab 样式 */
+  .custom-tabs {
+    --td-tab-nav-bg-color: #fff;
+    --td-tab-item-color: #666;
+    --td-tab-item-active-color: #0052d9;
+    --td-tab-track-color: #0052d9;
+  }
+
   .t-tabs {
     --td-tab-item-tag-height: @home-tab-item-height;
-    --td-tab-font-size: @font-size-small;
+    --td-tab-font-size: 30rpx;
     width: 100%;
     height: 100%;
+    display: flex;
+    flex-direction: column;
 
     &__content {
-      height: calc(100% - @home-tab-item-height);
+      flex: 1;
       overflow: auto;
-      background-color: @bg-color;
+      background-color: #f6f6f6;
+    }
+  }
+
+  .swiper-wrap {
+    padding: 24rpx 24rpx 0;
+    margin-bottom: 24rpx;
+    
+    .custom-swiper {
+        border-radius: 16rpx;
+        overflow: hidden;
+        box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
     }
   }
 
@@ -26,44 +48,176 @@
     display: flex;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 24rpx 12rpx;
-    padding: 24rpx;
-    background-color: @bg-color;
+    padding: 0 24rpx 24rpx;
   }
 }
 
 .home-card {
-  display: inline-flex;
+  display: flex;
   flex-direction: column;
-  width: 340rpx;
-  height: 488rpx;
-  border-radius: 9px;
-  background: @bg-color-white;
+  width: 342rpx; /* (750 - 24*2 - 18) / 2 */
+  height: auto;
+  border-radius: 16rpx;
+  background: #fff;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  margin-bottom: 24rpx;
+  overflow: hidden;
+  margin-bottom: 18rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+  transition: all 0.2s ease;
+  
+  &:active {
+      transform: scale(0.98);
+      opacity: 0.9;
+  }
+}
+
+.card-image-box {
+    position: relative;
+    width: 100%;
+    height: 342rpx; /* 正方形图片 */
+    background-color: #f0f0f0;
 }
 
 .home-card__image {
-  width: 340rpx;
-  height: 340rpx;
-  border-radius: 9px 9px 0 0;
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
-.home-card__info {
-  padding: 32rpx;
-  font-weight: 400;
-  font-size: @font-size-small;
+.card-status-badge {
+    position: absolute;
+    top: 16rpx;
+    left: 16rpx;
+    background: rgba(0, 82, 217, 0.9);
+    color: #fff;
+    font-size: 20rpx;
+    padding: 4rpx 12rpx;
+    border-radius: 8rpx;
+    backdrop-filter: blur(4px);
+    
+    &.type-found {
+        background: rgba(43, 164, 113, 0.9); /* 绿色表示招领 */
+    }
 }
 
-.home-card__tag-group {
+.card-status-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    text {
+        background: rgba(0, 0, 0, 0.6);
+        color: #fff;
+        padding: 8rpx 24rpx;
+        border-radius: 30rpx;
+        font-size: 24rpx;
+    }
+}
+
+.home-card__content {
+  padding: 20rpx;
   display: flex;
-  gap: 16rpx;
-  margin-top: 16rpx;
+  flex-direction: column;
+  flex: 1;
 }
 
+.card-title {
+    font-size: 28rpx;
+    color: #333;
+    line-height: 1.4;
+    margin-bottom: 16rpx;
+    font-weight: 500;
+    min-height: 40rpx;
+}
+
+.text-ellipsis-2 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8rpx;
+    margin-bottom: 16rpx;
+}
+
+.card-tag {
+    font-size: 20rpx;
+    padding: 2rpx 10rpx;
+    border-radius: 6rpx;
+    background: #f3f3f3;
+    color: #666;
+    
+    &.primary { background: rgba(0, 82, 217, 0.1); color: #0052d9; }
+    &.success { background: rgba(43, 164, 113, 0.1); color: #2ba471; }
+    &.warning { background: rgba(237, 123, 47, 0.1); color: #ed7b2f; }
+    &.danger { background: rgba(213, 73, 65, 0.1); color: #d54941; }
+}
+
+.card-footer {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 22rpx;
+    color: #999;
+    
+    .location-info {
+        display: flex;
+        align-items: center;
+        max-width: 100%;
+        
+        t-icon {
+            margin-right: 4rpx;
+        }
+    }
+    
+    .text-ellipsis {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+}
+
+.empty-state {
+    padding-top: 100rpx;
+}
+
+/* 发布按钮悬浮样式 */
 .home-release {
   position: fixed;
-  bottom: 208rpx;
-  right: 32rpx;
+  bottom: calc(180rpx + env(safe-area-inset-bottom));
+  right: 40rpx;
+  width: 100rpx;
+  height: 100rpx;
+  background: linear-gradient(135deg, #0052d9, #006eff);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 20rpx rgba(0, 82, 217, 0.35);
+  z-index: 100;
+  transition: all 0.2s;
+  
+  text {
+      font-size: 20rpx;
+      color: #fff;
+      margin-top: -4rpx;
+  }
+  
+  &:active {
+      transform: scale(0.9);
+      box-shadow: 0 4rpx 12rpx rgba(0, 82, 217, 0.3);
+  }
 }

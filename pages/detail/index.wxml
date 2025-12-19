@@ -17,15 +17,24 @@
     <view class="detail-info">
       <text class="detail-title">{{detailData.title || '加载中...'}}</text>
       
-      <view class="detail-tags">
+      <view class="detail-tags" bindtap="onOpenLocation">
         <t-tag wx:for="{{detailData.tags || []}}" wx:key="index" size="small" variant="light" theme="{{item.theme}}">{{item.text}}</t-tag>
+        <t-icon name="location" size="32rpx" style="margin-left: 10rpx;" wx:if="{{detailData.location}}"/>
       </view>
       
       <view class="detail-meta">
         <text class="detail-id">ID: {{detailData.id || cardId}}</text>
-        <text class="detail-date">{{currentDate}}</text>
+        <text class="detail-date">{{detailData.createTime || currentDate}}</text>
       </view>
       
+      <view class="detail-description">
+        <text class="detail-label">地点</text>
+        <view class="detail-location-row" bindtap="onOpenLocation">
+            <text class="detail-text">{{detailData.location || '暂无地点信息'}}</text>
+            <t-icon name="location" size="36rpx" color="#0052d9" wx:if="{{detailData.location}}" />
+        </view>
+      </view>
+
       <view class="detail-description">
         <text class="detail-label">详细描述</text>
         <text class="detail-text">{{detailData.desc || '暂无描述'}}</text>

@@ -16,14 +16,15 @@
           <t-avatar image="{{personalInfo.image}}" size="large" />
         </button>
         <view class="my-info__person" slot="description">
-          <text class="nickname-text">{{personalInfo.name}}</text>
+          <text class="nickname-text" wx:if="{{personalInfo.hasUserInfo && personalInfo.name}}">{{personalInfo.name}}</text>
           <!-- 只有在未设置用户信息时显示昵称输入框 -->
           <input 
-            wx:if="{{!personalInfo.hasUserInfo || !personalInfo.name || personalInfo.name.startsWith('用户')}}" 
+            wx:else
             class="nickname-input" 
             type="nickname"
             placeholder="请输入昵称"
-            bindinput="onNicknameInput"
+            value="{{personalInfo.name}}"
+            bindblur="onNicknameBlur"
             maxlength="20"
           />
           <view class="tags">

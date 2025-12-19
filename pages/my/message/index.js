@@ -33,16 +33,16 @@ Page({
   },
 
   async onTapMsg(e) {
-    const { id, relatedid, isRead } = e.currentTarget.dataset.item;
+    const { id, relatedId, isRead } = e.currentTarget.dataset.item;
     
     // Mark as read
     if (!isRead) {
         request(`/notification/${id}/read`, 'PUT');
     }
     
-    if (relatedid) {
+    if (relatedId) {
         wx.navigateTo({
-            url: `/pages/detail/index?id=${relatedid}`
+            url: `/pages/detail/index?id=${relatedId}`
         });
     }
   }

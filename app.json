@@ -67,5 +67,8 @@
   "resolveAlias": {
     "~/*": "/*"
   },
+  "requiredPrivateInfos": [
+    "chooseLocation"
+  ],
   "sitemapLocation": "sitemap.json"
 }

@@ -65,6 +65,7 @@ Page({
           id: userInfo.id,
           name: userInfo.nickName || '用户' + userInfo.id,
           image: userInfo.avatarUrl || '/static/avatar1.png',
+          hasUserInfo: userInfo.hasUserInfo || false, // 确保读取 hasUserInfo
           // 其他字段可以根据需要添加默认值
           star: '普通用户',
           city: ''
@@ -89,6 +90,17 @@ Page({
               const list = res.data || [];
               const count = list.filter(item => !item.isRead).length;
               this.setData({ unreadCount: count });
+              
+              // 同步全局未读消息数量，确保切换Tab时状态一致
+              const app = getApp();
+              if (app && app.setUnreadNum) {
+                  app.setUnreadNum(count);
+              }
+              
+              // 更新当前页面的 Tab Bar 红点
+              if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+                  this.getTabBar().setUnreadNum(count > 0 ? count : null);
+              }
           }
       } catch (e) {
           console.error(e);
@@ -107,10 +119,11 @@ Page({
     });
   },
   
-  // 昵称输入时触发 - 使用微信官方推荐的昵称输入能力
-  onNicknameInput(e) {
+  // 昵称输入完成（失去焦点）时触发
+  onNicknameBlur(e) {
     try {
       const nickName = e.detail.value;
+      if (!nickName) return;
       console.log('用户输入昵称:', nickName);
       
       // 获取当前保存的用户信息
@@ -135,6 +148,14 @@ Page({
         }
       });
       
+      // 同步到后端
+      if (currentUserInfo.id) {
+          request('/user/update', 'POST', { 
+              id: currentUserInfo.id, 
+              name: nickName 
+          }).catch(err => console.error('同步昵称失败', err));
+      }
+      
       // 显示成功提示
       wx.showToast({
         title: '昵称设置成功',
@@ -143,10 +164,6 @@ Page({
       
     } catch (error) {
       console.error('设置昵称失败:', error);
-      wx.showToast({
-        title: '设置失败，请重试',
-        icon: 'none'
-      });
     }
   },
   

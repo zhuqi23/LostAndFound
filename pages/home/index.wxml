@@ -1,64 +1,105 @@
 <nav nav-type="search" />
 <view class="home-container">
   <view class="home-content">
-    <t-tabs defaultValue="recommend">
+    <t-tabs defaultValue="recommend" t-class="custom-tabs" t-class-active="custom-tabs-active" t-class-track="custom-tabs-track">
       <t-tab-panel label="推荐" value="recommend">
         <t-pull-down-refresh
           value="{{enable}}"
           bind:refresh="onRefresh"
           loadingTexts="{{['下拉刷新', '松手刷新', '正在刷新', '刷新完成']}}"
         >
-          <view class="home-card-list">
+          <!-- 轮播图区域 -->
+          <view class="swiper-wrap">
             <t-swiper
               list="{{swiperList}}"
               navigation="{{ { type: 'dots-bar' } }}"
-              height="488rpx"
-              style="width: 340rpx"
+              height="300rpx"
+              t-class="custom-swiper"
             />
-            <!-- 直接在首页实现卡片布局，避免组件嵌套问题 -->
+          </view>
+          
+          <!-- 卡片列表区域 -->
+          <view class="home-card-list">
             <view wx:for="{{cardInfo}}" wx:key="id" class="home-card" bindtap="goToDetail" data-id="{{item.id}}">
-              <image class="home-card__image" src="{{item.url}}" mode="aspectFill" />
-              <view class="home-card__info">
-                <text>{{item.desc}}</text>
-                <view class="home-card__tag-group">
-                  <t-tag wx:for="{{item.tags}}" wx:for-item="tag" wx:key="index" size="small" variant="light" theme="{{tag.theme}}">{{tag.text}}</t-tag>
+              <view class="card-image-box">
+                <image class="home-card__image" src="{{item.url || '/static/image1.png'}}" mode="aspectFill" lazy-load />
+                <view class="card-status-badge" wx:if="{{item.type === 0}}">寻物</view>
+                <view class="card-status-badge type-found" wx:else>招领</view>
+              </view>
+              
+              <view class="home-card__content">
+                <view class="card-title text-ellipsis-2">{{item.desc}}</view>
+                
+                <view class="card-tags" wx:if="{{item.tags && item.tags.length}}">
+                  <view wx:for="{{item.tags}}" wx:for-item="tag" wx:key="index" class="card-tag {{tag.theme}}">
+                    {{tag.text}}
+                  </view>
+                </view>
+                
+                <view class="card-footer">
+                   <view class="location-info text-ellipsis" wx:if="{{item.location}}">
+                      <t-icon name="location" size="24rpx" color="#999" />
+                      <text>{{item.location}}</text>
+                   </view>
+                   <text class="time-info" wx:else>{{item.createTime || '刚刚'}}</text>
                 </view>
               </view>
             </view>
           </view>
+          
+          <!-- 空状态 -->
+          <view wx:if="{{!cardInfo || cardInfo.length === 0}}" class="empty-state">
+            <t-empty icon="info-circle-filled" description="暂无相关内容" />
+          </view>
         </t-pull-down-refresh>
       </t-tab-panel>
+      
       <t-tab-panel label="我发布的" value="follow">
-        <view class="home-card-list">
-          <view wx:if="{{!focusCardInfo || focusCardInfo.length === 0}}" style="text-align: center; color: #999; padding: 40rpx; width: 100%;">
-            暂无发布内容
-          </view>
-          <!-- 直接在首页实现卡片布局 -->
-          <view 
-            wx:for="{{focusCardInfo}}" 
-            wx:key="id" 
-            class="home-card" 
-            bindtap="goToDetail" 
-            bindlongpress="onDeletePost"
-            data-id="{{item.id}}"
-          >
-            <image class="home-card__image" src="{{item.url}}" mode="aspectFill" />
-            <view class="home-card__info">
-              <text>{{item.desc}}</text>
-              <view class="home-card__tag-group">
-                <t-tag wx:for="{{item.tags}}" wx:for-item="tag" wx:key="index" size="small" variant="light" theme="{{tag.theme}}">{{tag.text}}</t-tag>
+        <t-pull-down-refresh
+          value="{{enable}}"
+          bind:refresh="onRefresh"
+          loadingTexts="{{['下拉刷新', '松手刷新', '正在刷新', '刷新完成']}}"
+        >
+            <view class="home-card-list">
+              <view 
+                wx:for="{{focusCardInfo}}" 
+                wx:key="id" 
+                class="home-card" 
+                bindtap="goToDetail" 
+                bindlongpress="onDeletePost"
+                data-id="{{item.id}}"
+              >
+                <view class="card-image-box">
+                    <image class="home-card__image" src="{{item.url || '/static/image1.png'}}" mode="aspectFill" lazy-load />
+                     <view class="card-status-badge" wx:if="{{item.type === 0}}">寻物</view>
+                     <view class="card-status-badge type-found" wx:else>招领</view>
+                     <view class="card-status-overlay" wx:if="{{item.status === 1}}">
+                        <text>已完成</text>
+                     </view>
+                </view>
+                <view class="home-card__content">
+                  <view class="card-title text-ellipsis-2">{{item.desc}}</view>
+                  <view class="card-tags">
+                    <view wx:for="{{item.tags}}" wx:for-item="tag" wx:key="index" class="card-tag {{tag.theme}}">{{tag.text}}</view>
+                  </view>
+                   <view class="card-footer">
+                        <text class="time-info">{{item.createTime}}</text>
+                   </view>
+                </view>
               </view>
             </view>
-          </view>
-        </view>
+            
+            <view wx:if="{{!focusCardInfo || focusCardInfo.length === 0}}" class="empty-state">
+                <t-empty icon="info-circle-filled" description="暂无发布内容" />
+            </view>
+        </t-pull-down-refresh>
       </t-tab-panel>
     </t-tabs>
   </view>
 </view>
 
-<view class="home-release">
-  <t-button theme="primary" size="large" icon="add" shape="round" bindtap="goRelease">
-    发布
-  </t-button>
+<view class="home-release" bindtap="goRelease">
+  <t-icon name="add" size="48rpx" color="#fff" />
+  <text>发布</text>
 </view>
 <t-message id="t-message" />

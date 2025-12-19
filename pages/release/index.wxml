@@ -53,12 +53,19 @@
     
     <t-input
       label="地点"
-      placeholder="请输入丢失/拾取地点"
-      value="{{location}}"
-      bind:change="onLocationInput"
+      placeholder="点击右侧图标选择地点"
+      value="{{locationName}}"
+      disabled
     >
       <t-icon slot="suffix" name="location" size="48rpx" bind:click="chooseLocation" />
     </t-input>
+    
+    <t-input
+      label="详细位置"
+      placeholder="补充具体楼层/门牌号(选填)"
+      value="{{locationDetail}}"
+      bind:change="onLocationDetailInput"
+    />
   </view>
 
   <!-- 5. 联系方式 -->

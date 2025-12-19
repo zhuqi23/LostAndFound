@@ -38,22 +38,29 @@ Page({
 
   onLoad() {
     this.initAreaData();
-    this.getPersonalInfo();
+    const userInfo = wx.getStorageSync('userInfo');
+    if (userInfo && userInfo.id) {
+        this.getPersonalInfo(userInfo.id);
+    }
   },
 
-  getPersonalInfo() {
-    request('/api/genPersonalInfo').then((res) => {
-      this.setData(
-        {
-          personInfo: res.data.data,
-        },
-        () => {
-          const { personInfo } = this.data;
-          this.setData({
-            addressText: `${areaList.provinces[personInfo.address[0]]} ${areaList.cities[personInfo.address[1]]}`,
-          });
-        },
-      );
+  getPersonalInfo(userId) {
+    request(`/user/info?userId=${userId}`, 'GET').then((res) => {
+      if (res.code === 200) {
+        const data = res.data;
+        // 后端: 0女 1男 -> 前端: 0男 1女
+        let gender = 2;
+        if (data.sex === '1') gender = 0;
+        if (data.sex === '0') gender = 1;
+
+        this.setData({
+          personInfo: {
+            ...this.data.personInfo,
+            name: data.name || '',
+            gender: gender,
+          }
+        });
+      }
     });
   },
 
@@ -162,6 +169,34 @@ Page({
   },
 
   onSaveInfo() {
-    // console.log(this.data.personInfo);
+    const { personInfo } = this.data;
+    const userInfo = wx.getStorageSync('userInfo');
+    
+    if (!userInfo || !userInfo.id) {
+        wx.showToast({ title: '请先登录', icon: 'none' });
+        return;
+    }
+
+    // 前端: 0男 1女 -> 后端: 1男 0女
+    const sex = personInfo.gender === 0 ? '1' : (personInfo.gender === 1 ? '0' : '2');
+
+    const updateData = {
+        id: userInfo.id,
+        name: personInfo.name,
+        sex: sex,
+    };
+
+    request('/user/update', 'POST', updateData).then(res => {
+        if (res.code === 200) {
+            wx.showToast({ title: '保存成功', icon: 'success' });
+            // 更新本地存储
+            const newUserInfo = { ...userInfo, nickName: personInfo.name };
+            wx.setStorageSync('userInfo', newUserInfo);
+            
+            setTimeout(() => wx.navigateBack(), 1500);
+        } else {
+            wx.showToast({ title: '保存失败', icon: 'none' });
+        }
+    });
   },
 });

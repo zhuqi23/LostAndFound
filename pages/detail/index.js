@@ -53,6 +53,23 @@ Page({
     });
   },
 
+  // 格式化时间辅助函数
+  formatTimeStr(time) {
+      if (!time) return '';
+      if (Array.isArray(time)) {
+          const [year, month, day, hour, minute] = time;
+          return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')} ${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+      } else if (typeof time === 'string') {
+          if (time.indexOf(',') !== -1) {
+              const parts = time.split(',');
+              if (parts.length >= 5) {
+                  return `${parts[0]}-${parts[1].padStart(2, '0')}-${parts[2].padStart(2, '0')} ${parts[3].padStart(2, '0')}:${parts[4].padStart(2, '0')}`;
+              }
+          }
+      }
+      return time;
+  },
+
   async getCardDetail() {
     try {
       if (!this.data.cardId || this.data.cardId === 'unknown') {
@@ -61,8 +78,63 @@ Page({
       const res = await request(`/post/${this.data.cardId}`, 'GET');
       
       if (res.code === 200) {
+        let data = res.data;
+        // 格式化时间
+        if (data.createTime) {
+            data.createTime = this.formatTimeStr(data.createTime);
+        }
+
+        // 备份原始 location
+        const rawLocation = data.location || '';
+        
+        // 解析 location (格式: 名称|纬度,经度|详细地址)
+        if (rawLocation && rawLocation.indexOf('|') !== -1) {
+            const parts = rawLocation.split('|');
+            if (parts.length >= 2) {
+                data.location = parts[0]; // 只显示名字，如 "珠江广场 (A座301)"
+                const latLng = parts[1].split(',');
+                if (latLng.length === 2) {
+                    data.latitude = parseFloat(latLng[0]);
+                    data.longitude = parseFloat(latLng[1]);
+                }
+                if (parts.length >= 3) {
+                    data.address = parts[2]; // 详细地址
+                }
+            }
+        } 
+        
+        // 处理 tags 里的 location 显示
+        // 如果 tags 包含 location，也需要把它的文字处理干净
+        // 同时如果 data.location 为空，尝试从 tag 中恢复 location 信息
+        if (data.tags && data.tags.length > 0) {
+            data.tags = data.tags.map(tag => {
+                // 检查是否是 location 相关的 tag (通过 icon 或 内容格式)
+                if (tag.icon === 'location' || (tag.text && tag.text.indexOf('|') !== -1)) {
+                    const rawTagText = tag.text;
+                    const parts = rawTagText.split('|');
+                    const cleanText = parts[0];
+                    
+                    // 如果 data.location 为空，且这个 tag 看起来包含完整的 location 信息
+                    if (!data.location && parts.length >= 2) {
+                        data.location = cleanText;
+                        const latLng = parts[1].split(',');
+                        if (latLng.length === 2) {
+                            data.latitude = parseFloat(latLng[0]);
+                            data.longitude = parseFloat(latLng[1]);
+                        }
+                        if (parts.length >= 3) {
+                            data.address = parts[2];
+                        }
+                    }
+
+                    return { ...tag, text: cleanText };
+                }
+                return tag;
+            });
+        }
+
         this.setData({
-          detailData: res.data,
+          detailData: data,
         });
       } else {
         wx.showToast({
@@ -91,6 +163,42 @@ Page({
     });
   },
 
+  onOpenLocation() {
+    console.log('OpenLocation clicked, detailData:', this.data.detailData);
+    const { location, latitude, longitude, address } = this.data.detailData;
+
+    // 优先使用经纬度导航
+    if (latitude && longitude) {
+        console.log('Using coordinates:', latitude, longitude);
+        wx.openLocation({
+            latitude: latitude,
+            longitude: longitude,
+            name: location, // 地点名称
+            address: address || location, // 详细地址
+            scale: 18
+        });
+        return;
+    }
+    
+    // 如果没有经纬度（比如旧数据），则只复制文本
+    if (!location) {
+        console.log('No location data');
+        return;
+    }
+    
+    console.log('Using text location:', location);
+    wx.showModal({
+        title: '位置信息',
+        content: location,
+        confirmText: '复制',
+        success: (res) => {
+            if (res.confirm) {
+                wx.setClipboardData({ data: location });
+            }
+        }
+    });
+  },
+
   onImageClick() {
     const imageUrl = this.data.detailData.url || '/static/image1.png';
     wx.previewImage({
@@ -104,7 +212,16 @@ Page({
         if (!this.data.cardId || this.data.cardId === 'unknown') return;
         const res = await request(`/comment/list/${this.data.cardId}`, 'GET');
         if (res.code === 200) {
-            this.setData({ commentList: res.data });
+            let list = res.data;
+            if (list && list.length > 0) {
+                list = list.map(item => {
+                    if (item.createTime) {
+                        item.createTime = this.formatTimeStr(item.createTime);
+                    }
+                    return item;
+                });
+            }
+            this.setData({ commentList: list });
         }
     } catch (e) {
         console.error('获取评论失败', e);
