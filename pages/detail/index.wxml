@@ -1,0 +1,103 @@
+<t-navbar title="详情" placement="left" show-back />
+
+<view class="detail-container">
+  <view class="detail-content">
+    <!-- 直接显示传递过来的卡片ID -->
+    <view class="debug-info">
+      <text>卡片ID: {{cardId}}</text>
+    </view>
+    
+    <t-image 
+      t-class="detail-image" 
+      src="{{detailData.url || '/static/image1.png'}}" 
+      mode="aspectFill"
+      bindtap="onImageClick"
+    />
+    
+    <view class="detail-info">
+      <text class="detail-title">{{detailData.title || '加载中...'}}</text>
+      
+      <view class="detail-tags">
+        <t-tag wx:for="{{detailData.tags || []}}" wx:key="index" size="small" variant="light" theme="{{item.theme}}">{{item.text}}</t-tag>
+      </view>
+      
+      <view class="detail-meta">
+        <text class="detail-id">ID: {{detailData.id || cardId}}</text>
+        <text class="detail-date">{{currentDate}}</text>
+      </view>
+      
+      <view class="detail-description">
+        <text class="detail-label">详细描述</text>
+        <text class="detail-text">{{detailData.desc || '暂无描述'}}</text>
+      </view>
+
+      <view class="detail-contact">
+        <text class="detail-label">联系方式</text>
+        <view class="contact-row">
+            <text>联系人：{{detailData.contactName || '未知'}}</text>
+        </view>
+        <view class="contact-row">
+            <text>电话：{{detailData.contactPhone || '未知'}}</text>
+            <view class="copy-btn" bindtap="onCopyPhone" data-phone="{{detailData.contactPhone}}">复制</view>
+        </view>
+      </view>
+
+      <view class="action-area" wx:if="{{currentUserId && detailData.userId === currentUserId && detailData.status !== 1}}">
+        <t-button theme="primary" block bindtap="onFinish">标记为已完成</t-button>
+      </view>
+      <view class="action-area" wx:if="{{detailData.status === 1}}">
+        <t-button theme="light" disabled block>已完成</t-button>
+      </view>
+
+      <!-- 留言区域 -->
+      <view class="comment-area">
+        <view class="comment-header">
+            <text class="comment-title">留言线索</text>
+            <view class="comment-btn" bindtap="onShowCommentInput">
+                <t-icon name="chat" size="32rpx" />
+                <text>写留言</text>
+            </view>
+        </view>
+        
+        <view class="comment-list" wx:if="{{commentList.length > 0}}">
+            <view class="comment-item" wx:for="{{commentList}}" wx:key="id">
+                <image class="comment-avatar" src="{{item.userAvatar || '/static/avatar1.png'}}" />
+                <view class="comment-main">
+                    <view class="comment-user">
+                        <text class="user-name">{{item.userName || '匿名用户'}}</text>
+                        <text class="comment-time">{{item.createTime}}</text>
+                    </view>
+                    <view class="comment-content">{{item.content}}</view>
+                </view>
+                <view class="comment-action" wx:if="{{item.isMyComment || detailData.userId === currentUserId}}" bindtap="onDeleteComment" data-id="{{item.id}}">
+                    <t-icon name="delete" size="32rpx" color="#999" />
+                </view>
+            </view>
+        </view>
+        <view class="empty-comment" wx:else>
+            <text>暂无留言，提供一条线索吧~</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 留言弹窗 -->
+  <t-popup visible="{{showCommentInput}}" placement="bottom" bind:visible-change="onHideCommentInput">
+    <view class="comment-input-box">
+        <view class="input-header">
+            <text bindtap="onHideCommentInput">取消</text>
+            <text class="send-btn" bindtap="onSendComment">发送</text>
+        </view>
+        <textarea 
+            class="comment-textarea" 
+            placeholder="提供线索或询问详情..." 
+            value="{{commentContent}}"
+            bindinput="onCommentInput"
+            fixed
+            cursor-spacing="20"
+            show-confirm-bar="{{false}}"
+            focus="{{showCommentInput}}"
+        />
+    </view>
+  </t-popup>
+</view>

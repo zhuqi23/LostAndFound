@@ -1,0 +1,20 @@
+<view class="sub-page">
+    <view class="add-box">
+        <t-input 
+            placeholder="输入关键词（如：校园卡、耳机）" 
+            value="{{keyword}}" 
+            bindchange="onInput"
+        />
+        <t-button theme="primary" size="small" bindtap="onAdd">订阅</t-button>
+    </view>
+
+    <view class="sub-title">我的订阅</view>
+    
+    <view class="sub-list">
+        <view class="sub-item" wx:for="{{subList}}" wx:key="id">
+            <text class="sub-keyword">{{item.keyword}}</text>
+            <t-icon name="close-circle" size="40rpx" color="#999" bindtap="onDelete" data-id="{{item.id}}" />
+        </view>
+        <view wx:if="{{subList.length === 0}}" class="empty">暂无订阅，添加关键词后，有相关新帖会通知你。</view>
+    </view>
+</view>

@@ -1,0 +1,12 @@
+node_modules/
+miniprogram_npm/
+.DS_Store
+__MACOSX/
+.idea/
+.vscode/
+*.log
+project.private.config.json
+package-lock.json
+dist/
+target/
+*.iml

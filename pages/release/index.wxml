@@ -1,0 +1,99 @@
+<t-message id="t-message" />
+
+<view class="release-container">
+  <!-- 1. 类型选择 -->
+  <view class="section">
+    <t-radio-group default-value="{{type}}" borderless t-class="box" bind:change="onTypeChange">
+      <t-radio block="{{false}}" value="0" label="我丢了(寻物)" icon="dot" />
+      <t-radio block="{{false}}" value="1" label="我捡到(招领)" icon="dot" />
+    </t-radio-group>
+  </view>
+
+  <!-- 2. 基本信息 -->
+  <view class="section form-container">
+    <t-input
+      label="物品名称"
+      placeholder="请输入物品名称（如：黑色钱包）"
+      value="{{title}}"
+      bind:change="onTitleInput"
+    />
+    
+    <t-textarea
+      t-class="textarea"
+      label="详细描述"
+      placeholder="请详细描述物品特征、丢失/拾取经过..."
+      value="{{desc}}"
+      bind:change="onDescInput"
+      maxlength="200"
+      indicator
+    />
+  </view>
+
+  <!-- 3. 图片上传 -->
+  <view class="section upload-container">
+    <view class="upload-title">上传图片 (最多3张)</view>
+    <t-upload
+      mediaType="{{['image']}}"
+      max="3"
+      files="{{fileList}}"
+      bind:add="handleAdd"
+      bind:remove="handleRemove"
+    />
+  </view>
+
+  <!-- 4. 时间和地点 -->
+  <view class="section form-container">
+    <t-cell
+      title="时间"
+      hover
+      note="{{dateText || '请选择时间'}}"
+      arrow
+      bind:click="showDatePicker"
+    />
+    
+    <t-input
+      label="地点"
+      placeholder="请输入丢失/拾取地点"
+      value="{{location}}"
+      bind:change="onLocationInput"
+    >
+      <t-icon slot="suffix" name="location" size="48rpx" bind:click="chooseLocation" />
+    </t-input>
+  </view>
+
+  <!-- 5. 联系方式 -->
+  <view class="section form-container">
+    <t-input
+      label="联系人"
+      placeholder="怎么称呼您"
+      value="{{contactName}}"
+      bind:change="onContactNameInput"
+    />
+    <t-input
+      label="联系电话"
+      placeholder="请输入手机号"
+      type="number"
+      value="{{contactPhone}}"
+      bind:change="onContactPhoneInput"
+    />
+  </view>
+
+  <!-- 6. 提交按钮 -->
+  <view class="submit-btn">
+    <t-button theme="primary" size="large" block bind:tap="submitRelease">立即发布</t-button>
+    <view style="height: 20rpx;"></view>
+    <t-button theme="light" size="large" block bind:tap="saveDraft">存为草稿</t-button>
+  </view>
+
+  <!-- 时间选择器弹窗 -->
+  <t-datetime-picker
+    title="选择时间"
+    visible="{{dateVisible}}"
+    mode="date"
+    defaultValue="{{date}}"
+    format="YYYY-MM-DD"
+    bind:change="onDateChange"
+    bind:confirm="onDateConfirm"
+    bind:cancel="hideDatePicker"
+  />
+</view>

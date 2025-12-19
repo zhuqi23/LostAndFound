@@ -1,0 +1,89 @@
+<t-toast id="t-toast" />
+
+<view class="my">
+  <image class="nav-bg" src="/static/bg_navbar.png" />
+  <nav title-text="我的" />
+  <view class="my-info">
+    <t-cell-group>
+      <t-cell wx:if="{{isLoad}}" bordered="{{false}}">
+        <!-- 头像区域 - 将头像按钮直接设置为授权按钮，确保符合微信官方要求 -->
+        <button
+          slot="left-icon"
+          open-type="chooseAvatar"
+          bindchooseavatar="onChooseAvatar"
+          style="padding: 0; margin: 0; border: none; background: transparent; width: 128rpx; height: 128rpx;"
+        >
+          <t-avatar image="{{personalInfo.image}}" size="large" />
+        </button>
+        <view class="my-info__person" slot="description">
+          <text class="nickname-text">{{personalInfo.name}}</text>
+          <!-- 只有在未设置用户信息时显示昵称输入框 -->
+          <input 
+            wx:if="{{!personalInfo.hasUserInfo || !personalInfo.name || personalInfo.name.startsWith('用户')}}" 
+            class="nickname-input" 
+            type="nickname"
+            placeholder="请输入昵称"
+            bindinput="onNicknameInput"
+            maxlength="20"
+          />
+          <view class="tags">
+            <t-tag class="tag" variant="light" icon="discount">{{personalInfo.star}}</t-tag>
+            <t-tag class="tag" variant="light" icon="location">{{personalInfo.city}}</t-tag>
+          </view>
+        </view>
+        <t-icon slot="right-icon" name="edit" size="40rpx" color="#000000e6" bindtap="onNavigateTo" />
+      </t-cell>
+      <t-cell
+        wx:if="{{!isLoad}}"
+        title="请先登录/注册"
+        bordered="{{false}}"
+        t-class-title="cell-class-title"
+        t-class-center="cell-class-center"
+        bindtap="onLogin"
+      >
+        <t-avatar slot="left-icon" icon="user" size="128rpx" />
+      </t-cell>
+    </t-cell-group>
+    <t-divider t-class="divider-class" />
+    <t-grid t-class="grid-class">
+      <t-grid-item
+        wx:for="{{gridList}}"
+        wx:for-item="gridItem"
+        wx:key="type"
+        text="{{gridItem.name}}"
+        icon="{{gridItem.icon}}"
+        class="grid-item {{gridItem.type === 'all' ? 'split-line' : ''}}"
+        url="{{gridItem.url}}"
+        data-data="{{gridItem}}"
+        bindclick="onEleClick"
+      />
+    </t-grid>
+  </view>
+
+
+
+  <t-cell-group theme="card">
+    <t-cell
+      title="切换测试身份 (ID)"
+      leftIcon="user-switch"
+      hover
+      arrow
+      bindtap="onSwitchUser"
+    />
+    <t-cell
+      wx:for="{{settingList}}"
+      wx:for-item="item"
+      wx:key="type"
+      title="{{item.name}}"
+      url="{{item.url}}"
+      leftIcon="{{item.icon}}"
+      hover
+      arrow
+      data-data="{{item}}"
+      bindclick="onEleClick"
+    >
+        <t-badge count="{{unreadCount}}" slot="note" wx:if="{{item.type === 'message' && unreadCount > 0}}" />
+        <t-badge dot slot="note" wx:elif="{{item.type === 'message' && unreadCount === -1}}" />
+    </t-cell>
+  </t-cell-group>
+</view>

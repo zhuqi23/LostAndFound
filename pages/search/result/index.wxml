@@ -1,0 +1,24 @@
+<view class="search-result">
+  <view wx:if="{{postList.length === 0 && !loading}}" class="empty-tip">
+    暂无相关内容
+  </view>
+  
+  <view 
+    wx:for="{{postList}}" 
+    wx:key="id" 
+    class="post-item"
+    bindtap="onDetail"
+    data-id="{{item.id}}"
+  >
+    <view class="post-content">
+      <image class="post-image" src="{{item.url}}" mode="aspectFill" />
+      <view class="post-info">
+        <view class="post-title">{{item.desc}}</view>
+        <view class="post-tags">
+          <t-tag wx:for="{{item.tags}}" wx:for-item="tag" wx:key="index" size="small" variant="light" theme="{{tag.theme}}" style="margin-right: 10rpx;">{{tag.text}}</t-tag>
+        </view>
+        <view class="post-time">{{item.createTime}}</view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,20 @@
+<view class="msg-list">
+  <view wx:if="{{msgList.length === 0 && !loading}}" class="empty-tip">
+    暂无消息
+  </view>
+  
+  <view 
+    wx:for="{{msgList}}" 
+    wx:key="id" 
+    class="msg-item {{item.isRead ? 'read' : ''}}"
+    bindtap="onTapMsg"
+    data-item="{{item}}"
+  >
+    <view class="msg-header">
+        <text class="msg-title">{{item.title}}</text>
+        <text class="msg-time">{{item.createTime}}</text>
+    </view>
+    <view class="msg-content">{{item.content}}</view>
+    <view class="msg-badge" wx:if="{{!item.isRead}}"></view>
+  </view>
+</view>
